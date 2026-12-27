@@ -1,0 +1,2 @@
+import Link from "next/link"; import {ResendVerificationForm} from "@/components/resend-verification-form";
+export default function Page(){return <main className="auth-main"><section className="auth-card"><Link className="brand" href="/">marketplace</Link><div style={{height:38}}/><h1>Resend verification</h1><p className="subheading">Enter your email address and we'll send a fresh verification link if your account needs one.</p><ResendVerificationForm/><p className="form-footer"><Link href="/login">Back to sign in</Link></p></section></main>}
