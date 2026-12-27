@@ -64,3 +64,10 @@ Convert a shopping cart into an order.
 - View order details.
 - Cancel an order when its status allows it.
 - Track order status.
+
+==================command1==================
+Make sure you read  the agents .md before you  are starting   and inside   specs folder the first specs   0001 User Authentication  Management.   Implement that.
+
+==================command2==================
+inside market-place  in git repositories 
+implement secound specs and make sure every one have acess to add their product into the website
