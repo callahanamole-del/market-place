@@ -1,0 +1,52 @@
+[
+  {
+    "id": "001",
+    "title": "کتونی نایک SB سبز زرد خاص",
+    "condition": "نو",
+    "price": 7850000,
+    "currency": "تومان",
+    "location": "پرستار",
+    "seller_type": "فروشگاه",
+    "image": "001.webp"
+  },
+  {
+    "id": "002",
+    "title": "کفش مجلسی زنانه",
+    "condition": "در حد نو",
+    "price": 3800000,
+    "currency": "تومان",
+    "location": "چیذر",
+    "seller_type": "شخصی",
+    "image": "002.webp"
+  },
+  {
+    "id": "003",
+    "title": "کفش پاشنه‌دار نو",
+    "condition": "نو",
+    "price": 4000000,
+    "currency": "تومان",
+    "location": "جهاد",
+    "seller_type": "شخصی",
+    "image": "003.webp"
+  },
+  {
+    "id": "004",
+    "title": "کتونی نایک وودو آبی ساقدار",
+    "condition": "نو",
+    "price": 8500000,
+    "currency": "تومان",
+    "location": "پرستار",
+    "seller_type": "فروشگاه",
+    "image": "004.webp"
+  },
+  {
+    "id": "005",
+    "title": "کفش چرم دست دوز Yildiz Ayakkapi",
+    "condition": "نو",
+    "price": 3700000,
+    "currency": "تومان",
+    "location": "آسمان",
+    "seller_type": "نامشخص",
+    "image": "005.webp"
+  }
+]
