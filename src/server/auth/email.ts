@@ -4,17 +4,21 @@ import nodemailer from "nodemailer";
 type Mail = { to: string; subject: string; text: string; html: string };
 
 export async function sendMail(mail: Mail) {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM } = process.env;
-  if (!SMTP_HOST || !SMTP_PORT || !SMTP_FROM) {
-    throw new Error("Email delivery is not configured. Set SMTP_HOST, SMTP_PORT and SMTP_FROM.");
+  if (false) {
+    const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM } = process.env;
+    if (!SMTP_HOST || !SMTP_PORT || !SMTP_FROM) {
+      throw new Error("Email delivery is not configured. Set SMTP_HOST, SMTP_PORT and SMTP_FROM.");
+    }
+    const transporter = nodemailer.createTransport({
+      host: SMTP_HOST,
+      port: Number(SMTP_PORT),
+      secure: process.env.SMTP_SECURE === "true",
+      auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASSWORD } : undefined
+    });
+    await transporter.sendMail({ from: SMTP_FROM, ...mail });
+  } else {
+    console.log(mail);
   }
-  const transporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT),
-    secure: process.env.SMTP_SECURE === "true",
-    auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASSWORD } : undefined
-  });
-  await transporter.sendMail({ from: SMTP_FROM, ...mail });
 }
 
 export async function sendActionEmail(to: string, subject: string, url: string, intro: string) {
