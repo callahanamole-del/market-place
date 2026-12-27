@@ -1,0 +1,5 @@
+"use client";
+import {FormEvent,useState} from "react";
+export function ResendVerificationForm(){const [email,setEmail]=useState(""),[message,setMessage]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false);
+ async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError("");setMessage("");try{const r=await fetch("/api/auth/resend-verification",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});const d=await r.json();if(!r.ok)throw new Error(d.error);setMessage(d.message);}catch(e){setError(e instanceof Error?e.message:"Could not send email.");}finally{setBusy(false);}}
+ return <form onSubmit={submit}>{error&&<p className="notice error" role="alert">{error}</p>}{message&&<p className="notice" role="status">{message}</p>}<label className="field"><span>Email address</span><input type="email" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><button className="button full" disabled={busy}>{busy?"Sending…":"Resend verification email"}</button></form>}
