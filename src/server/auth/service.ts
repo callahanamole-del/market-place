@@ -94,10 +94,9 @@ export async function login(input: unknown) {
   const data = z.object({ email: emailSchema, password: z.string().min(1).max(128) }).parse(input);
   await enforceRateLimit(await clientKey("login"), 10, 15 * 60 * 1000);
   const user = await db.user.findUnique({ where: { email: data.email } });
-  if (!user || !await verifyPassword(data.password, user.passwordHash) || !user.isActive) {
+  if (!user || !await verifyPassword(data.password, user.passwordHash) || !user.isActive || !user.emailVerifiedAt) {
     throw new Error("INVALID_CREDENTIALS");
   }
-  if (!user.emailVerifiedAt) throw new Error("EMAIL_NOT_VERIFIED");
   await createSession(user.id);
   return { id: user.id, name: user.name, email: user.email, emailVerified: true };
 }
