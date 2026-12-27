@@ -1,0 +1,66 @@
+Edit this spec
+
+market-place\specs\001-user-authentication-management\README.md
+
+Every user can register, log in, and manage their account.
+- User registration (name, email, password).
+- User login and logout.
+- Email verification.
+- Forgot/reset password.
+- User profile management.
+- Change password.
+- User can act as both buyer and seller.
+- User account activation/deactivation.
+
+
+Now edit specs/002-product-management/README.md with requirements for sellers to create, edit, delete, and manage their products.
+Every registered user can publish and manage their own products.
+- Add a new product.
+- Edit product information.
+- Delete or deactivate a product.
+- Upload multiple product images.
+- Product title and description.
+- Product category.
+- Product price.
+- Product stock/availability.
+- Product status (Draft, Active, Inactive, Out of Stock).
+- View seller's own products.
+- Public product listing.
+
+
+Now edit specs/003-product-discovery-catalog/README.md with requirements for browsing products, searching by keyword, filtering by category and price, sorting results, and viewing product details.
+Product Discovery & Catalog
+Buyers can discover products published by other users.
+- Browse all active products.
+- View product details.
+- Search products by name.
+- Filter by category.
+- Filter by price range.
+- Sort by newest, price (ascending/descending).
+- View seller information.
+- Pagination.
+
+Now edit specs/004-shopping-cart/README.md with requirements for adding products to the cart, viewing cart items, updating quantities, removing items, checking stock availability, and calculating totals.
+Shopping Cart
+Users can collect products before purchasing.
+- Add products to cart.
+- Remove products from cart.
+- Update product quantities.
+- View cart items.
+- Calculate subtotal.
+- Calculate total price.
+- Validate product availability before checkout.
+- Persist cart between sessions.
+
+ow create a Checkout spec covering reviewing cart items, entering shipping details, selecting a payment method, calculating the final total, validating stock, placing an order, and showing order confirmation.
+Checkout & Orders
+Convert a shopping cart into an order.
+- Enter shipping address.
+- Review order details.
+- Calculate final order amount.
+- Create an order.
+- Generate unique order number.
+- View order history.
+- View order details.
+- Cancel an order when its status allows it.
+- Track order status.
