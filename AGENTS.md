@@ -1,5 +1,68 @@
 # market-place
 
+## Next.js Architecture
+
+Use the Next.js App Router with a feature-based structure. Keep routing, shared UI, feature code, and server logic in separate folders.
+
+```text
+src/
+├── app/                       # Pages, layouts, and HTTP endpoints
+│   ├── layout.tsx
+│   ├── page.tsx
+│   ├── products/
+│   │   ├── page.tsx
+│   │   └── [id]/page.tsx
+│   └── api/
+│       └── products/route.ts
+├── components/                # Components shared across features
+│   ├── ui/                    # Button, Input, Modal
+│   └── layout/                # Header, Footer, Sidebar
+├── features/
+│   ├── products/
+│   │   ├── components/        # ProductCard, ProductFilters
+│   │   ├── hooks/
+│   │   ├── schemas.ts         # Input validation
+│   │   └── types.ts
+│   ├── cart/
+│   └── auth/
+├── server/                    # Server-only business and data logic
+│   ├── services/
+│   │   └── products.ts
+│   └── db/
+│       └── client.ts
+├── lib/                       # Shared utilities and integrations
+├── hooks/                     # Hooks shared across features
+└── styles/
+    └── globals.css
+public/                        # Static images, fonts, and icons
+```
+
+- Keep pages and API handlers thin: handle routing, input validation, and responses there; put business logic in server services.
+- Keep HTTP API endpoints under `src/app/api/` and UI components in their respective component folders.
+- Keep feature-specific components, hooks, schemas, and types inside their feature. Promote code to shared folders when multiple features need it.
+- Keep database access and secrets in `src/server/`. Mark server-only modules with `import 'server-only'`.
+- Server Components should call server services directly when appropriate, without making HTTP requests to the application's own API.
+- Use Client Components only where browser APIs, event handlers, or client state are needed.
+- Shared code must not depend on feature-specific code. Avoid circular dependencies between features.
+- Create folders as needed; do not generate empty scaffolding for every feature.
+
+## Color Palette
+
+Use this project palette consistently through shared theme tokens or CSS variables:
+
+| Color | Suggested role |
+| --- | --- |
+| `#321E48` | Primary brand, headings, dark surfaces |
+| `#43637E` | Secondary brand and supporting UI |
+| `#65DCD5` | Accent and interactive highlights |
+| `#D9FFF4` | Light backgrounds and soft surfaces |
+
+Check text and interactive-state contrast. Use accessible foreground/background combinations and keep color values centralized rather than repeating hex values throughout components.
+
+## Graphify
+
+This project uses Graphify for codebase understanding and dependency analysis. Use its available graph and tooling to understand relationships and assess the impact of architectural changes. Keep generated graph data current using the project's configured Graphify workflow; do not invent commands or manually edit generated graph artifacts.
+
 ## 🚨 CRITICAL: Before ANY Task
 
 **STOP and check these first:**
