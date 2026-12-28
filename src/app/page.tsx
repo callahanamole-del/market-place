@@ -78,7 +78,7 @@ export default async function HomePage() {
     </section>
     {products.length > 0 && <section className="home-featured">
       <div className="section-heading-editorial"><div><span className="eyebrow">تازه واردها</span><h2>چیزهای تازه،<br/>برای نگاه دوباره.</h2></div><Link className="text-link" href="/products">مشاهده همه محصولات <span aria-hidden="true">←</span></Link></div>
-      <div className="public-product-grid home-product-grid">{products.slice(0,3).map((product,index)=><Link
+      <div className="public-product-grid catalog-product-grid home-product-grid">{products.slice(0,3).map((product,index)=><Link
         className={`public-product-card catalog-product-card catalog-product-${index+1} home-product-card home-product-${index+1}`}
         href={`/products/${product.id}`}
         key={product.id}
