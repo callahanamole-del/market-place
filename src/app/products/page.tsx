@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { getCurrentUser } from "@/server/auth/service";
 import { listCategories, getProductCatalog } from "@/server/products/service";
 import { translateCategory } from "@/lib/fa";
@@ -49,7 +50,7 @@ export default async function ProductsPage({ searchParams }: { searchParams?: Pr
         className={`public-product-card catalog-product-card catalog-product-${index%4+1}`}
         href={`/products/${product.id}`}
         key={product.id}
-        style={{ "--product-accent": product.color || DEFAULT_PRODUCT_COLOR } as React.CSSProperties}
+        style={{ "--product-accent": product.color || DEFAULT_PRODUCT_COLOR } as CSSProperties}
       >
         <div className="catalog-product-image">
           <div className="catalog-product-image-art" aria-hidden="true" />
