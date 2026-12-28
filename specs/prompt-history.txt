@@ -82,3 +82,48 @@ Use font inside fonts directory
 After that i have simple data market-place\data\products.json but it don't have description add description for them
 
 ==================Get new branch and implement spec 3, 4==================
+
+Never change git branch in this conversation
+Update AGENTS.md
+desing of the website is Editorial & Luxury
+Use this skill https://github.com/anthropics/skills?utm_source=chatgpt.com
+And this one https://github.com/nextlevelbuilder/ui-ux-pro-max-skill?utm_source=chatgpt.com
+
+================== Re Desgin ==================
+Act as a world-class Senior Product Designer and Senior Frontend Engineer.
+
+Your task is to redesign the existing website UI to achieve a premium, distinctive, production-quality visual experience.
+
+IMPORTANT:
+Do not produce a generic AI-generated website.
+Avoid generic layouts, repetitive cards, excessive rounded corners, basic gradients, and default-looking components.
+
+Before making changes:
+1. Explore the entire existing project.
+2. Understand the product, target audience, and existing functionality.
+3. Identify the weakest visual areas.
+4. Define a consistent visual design direction.
+Design requirements:
+- Create a strong visual identity.
+- Use sophisticated typography and a deliberate type scale.
+- Establish a professional color palette.
+- Improve visual hierarchy and whitespace.
+- Use distinctive layouts instead of repetitive card grids.
+- Add meaningful micro-interactions and subtle animations.
+- Improve navigation, buttons, forms, and product presentation.
+- Make the experience responsive across desktop, tablet, and mobile.
+- Use the existing assets and fonts whenever possible.
+- Maintain accessibility and usability.
+Design principles:
+- Every section should have a clear visual purpose.
+- Avoid unnecessary visual elements.
+- Use asymmetry and visual contrast where appropriate.
+- Make the hero section visually impressive.
+- Ensure consistent spacing, typography, and component behavior.
+Implementation rules:
+- Do not break existing functionality.
+- Do not remove existing features.
+- Reuse existing architecture and components where appropriate.
+- Do not introduce unnecessary dependencies.
+- Implement the redesign, don't just provide recommendations.
+Finally, review every page and refine anything that still looks generic or unfinished.

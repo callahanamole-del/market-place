@@ -11,10 +11,11 @@ import bannerEight from "../../data/banners/008.jpg";
 import bannerNine from "../../data/banners/009.jpg";
 import { getCurrentUser } from "@/server/auth/service";
 import { getPublicProducts } from "@/server/products/service";
+import campaignBanners from "@/app/banners";
 
 const toman = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 const heroBanners = [bannerOne, bannerThree, bannerFour];
-const campaignBanners = [bannerTwo, bannerFive, bannerSix, bannerSeven, bannerEight, bannerNine, bannerOne, bannerThree, bannerFour];
+// const campaignBanners = [bannerTwo, bannerFive, bannerSix, bannerSeven, bannerEight, bannerNine, bannerOne, bannerThree, bannerFour];
 
 export default async function HomePage() {
   const [user, products] = await Promise.all([getCurrentUser(), getPublicProducts()]);
@@ -55,7 +56,8 @@ export default async function HomePage() {
       </div>
       <div className="campaign-scroll-gallery">
         {campaignBanners.map((banner, index) => <figure className={`campaign-frame campaign-frame-${index + 1}`} key={index}>
-          <div className="campaign-frame-image"><Image src={banner} alt={`تصویر کمپین بازارچه شماره ${index + 1}`} fill sizes="(max-width: 700px) 85vw, 48vw" /></div>
+          <div className="campaign-frame-image"><Image src={banner.img} alt={`تصویر کمپین بازارچه شماره ${banner.index}`}
+           fill sizes={banner.sizes} /></div>
           <figcaption><span>۰{index + 1} / ویترین بازارچه</span><span>نگاهی تازه، انتخابی تازه</span></figcaption>
         </figure>)}
       </div>
