@@ -35,6 +35,7 @@ model User {
   sessions          Session[]
   authTokens        AuthToken[]
   products          Product[]
+  cart              Cart?
 
   @@index([isActive])
 }
@@ -97,10 +98,34 @@ model Product {
   owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   category    Category?      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images      ProductImage[]
+  cartItems   CartItem[]
 
   @@index([ownerId, deletedAt, status])
   @@index([status, deletedAt, publishedAt])
   @@index([categoryId, status])
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  productId String
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+  @@index([cartId])
 }
 
 model ProductImage {
