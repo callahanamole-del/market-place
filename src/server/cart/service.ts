@@ -35,6 +35,7 @@ export async function getCart() {
       product: visible ? { id: p.id, title: p.title || "محصول", price: p.price?.toString() ?? null, stock: p.stock,
         status: p.status, categoryName: p.category?.name ?? null, ownerName: p.owner.name,
         imageId: p.images[0]?.id ?? null } : null,
+      lineTotal: price === null ? null : price.mul(item.quantity).toString(),
       available: visible && canBuy(p, item.quantity),
       availabilityMessage: !visible ? "این محصول دیگر در دسترس نیست." :
         p.status !== ProductStatus.ACTIVE ? "این محصول در حال حاضر قابل خرید نیست." :
