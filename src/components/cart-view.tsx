@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 type CartLine = {
-  id: string; productId: string; quantity: number; lineTotal: string | null; available: boolean; availabilityMessage: string | null;
+  id: string; productId: string; quantity: number; lineTotal: string | null; priceChanged: boolean; available: boolean; availabilityMessage: string | null;
   product: null | { id: string; title: string; price: string | null; stock: number; status: string; categoryName: string | null; ownerName: string; imageId: string | null };
 };
 type CartData = { items: CartLine[]; subtotal: string | null; total: string | null; currency: string; isEstimate: boolean; canCheckout: boolean };
@@ -52,7 +52,7 @@ export function CartView() {
         <div className="cart-line-info">
           <h2>{line.product?.title || "محصول در دسترس نیست"}</h2>
           {line.product && <><p className="muted">{line.product.categoryName || "سایر"} · فروشنده: {line.product.ownerName}</p><p>قیمت واحد: {line.product.price===null?"نامشخص":`${money(line.product.price)} تومان`}</p><strong>جمع ردیف: {line.product.price===null?"نامشخص":`${line.lineTotal===null?"نامشخص":money(line.lineTotal)} تومان`}</strong></>}
-          {!line.available && <p className="notice">{line.availabilityMessage || "این محصول قابل خرید نیست."}</p>}
+          {line.priceChanged && <p className="notice">قیمت این محصول تغییر کرده است؛ قیمت جدید در مجموع لحاظ شده است.</p>}{!line.available && <p className="notice">{line.availabilityMessage || "این محصول قابل خرید نیست."}</p>}
           <div className="cart-line-actions">
             <div className="quantity-control"><span>تعداد: {money(line.quantity)}</span><button type="button" aria-label="افزایش تعداد" disabled={line.product?.status !== "ACTIVE" || busy===line.productId || line.quantity >= (line.product?.stock || 0)} onClick={()=>mutate(line.productId,"PATCH",{productId:line.productId,quantity:line.quantity+1})}>+</button><button type="button" aria-label="کاهش تعداد" disabled={line.product?.status !== "ACTIVE" || busy===line.productId || line.quantity<=1} onClick={()=>mutate(line.productId,"PATCH",{productId:line.productId,quantity:line.quantity-1})}>−</button></div>
             <button className="text-button danger" disabled={busy===line.productId} onClick={()=>mutate(line.productId,"DELETE",{productId:line.productId})}>{busy===line.productId?"در حال انجام…":"حذف از سبد"}</button>
