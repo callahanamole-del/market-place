@@ -11,6 +11,7 @@ CREATE TABLE "CartItem" (
   "cartId" TEXT NOT NULL,
   "productId" TEXT NOT NULL,
   "quantity" INTEGER NOT NULL,
+  "priceSnapshot" DECIMAL(14,0),
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updatedAt" TIMESTAMP(3) NOT NULL,
   CONSTRAINT "CartItem_pkey" PRIMARY KEY ("id")
