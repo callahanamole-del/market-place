@@ -1,12 +1,16 @@
+import Image from "next/image";
 import Link from "next/link";
+import bannerOne from "../../data/banners/001.jpg";
+import bannerThree from "../../data/banners/003.jpg";
+import bannerFour from "../../data/banners/004.jpg";
 import { getCurrentUser } from "@/server/auth/service";
 import { getPublicProducts } from "@/server/products/service";
 
 const toman = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
+const heroBanners = [bannerOne, bannerThree, bannerFour];
 
 export default async function HomePage() {
   const [user, products] = await Promise.all([getCurrentUser(), getPublicProducts()]);
-  const lead = products[0];
   return <main className="home">
     <div className="announcement"><span>بازارچه‌ای برای انتخاب‌های بهتر</span><span>خرید و فروش با یک حساب کاربری</span></div>
     <nav className="nav" aria-label="ناوبری اصلی">
@@ -24,10 +28,14 @@ export default async function HomePage() {
         <div className="hero-actions"><Link className="button" href="/products">کشف محصولات <span aria-hidden="true">←</span></Link><Link className="text-link" href={user ? "/account/products/new" : "/register"}>{user ? "محصولی برای فروش دارید؟" : "به جمع فروشندگان بپیوندید"}</Link></div>
         <div className="hero-footnote"><span>01 / انتخاب آگاهانه</span><span>خرید و فروش، ساده‌تر از همیشه</span></div>
       </div>
-      <div className="hero-art" aria-label="نگاهی به محصولات بازارچه">
+      <div className="hero-art" aria-label="ویترین بنرهای بازارچه">
         <div className="hero-art-index">MARKETPLACE / 2026</div>
-        {lead?.images[0] ? <img className="hero-art-image" src={`/api/product-images/${lead.images[0].id}`} alt={lead.title || "محصول منتخب بازارچه"}/> : <div className="hero-art-placeholder"><span>بازارچه</span><i>انتخابی برای هر روز</i></div>}
-        <div className="hero-art-caption"><span>منتخب بازارچه</span><span>{lead?.title || "هر روز، انتخابی تازه"}</span></div>
+        <div className="hero-art-collage">
+          {heroBanners.map((banner, index) => <div className={`hero-banner hero-banner-${index + 1}`} key={index}>
+            <Image src={banner} alt={`بنر منتخب شماره ${index + 1} بازارچه`} fill sizes="(max-width: 700px) 80vw, 42vw" priority={index === 0}/>
+          </div>)}
+        </div>
+        <div className="hero-art-caption"><span>از میان بنرهای بازارچه</span><span>ویترین انتخاب‌های تازه</span></div>
         <span className="hero-art-seal">B<br/>M</span>
       </div>
       <div className="hero-side-note">A PLACE FOR GOOD FINDS — EST. 2026</div>
