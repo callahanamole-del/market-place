@@ -16,7 +16,7 @@ import campaignBanners from "@/app/banners";
 const toman = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 const heroBanners = [bannerOne, bannerThree, bannerFour];
 // const campaignBanners = [bannerTwo, bannerFive, bannerSix, bannerSeven, bannerEight, bannerNine, bannerOne, bannerThree, bannerFour];
-
+campaignBanners.sort((a, b) => a.index - b.index); // Sort campaign banners by index
 export default async function HomePage() {
   const [user, products] = await Promise.all([getCurrentUser(), getPublicProducts()]);
   return <main className="home">
