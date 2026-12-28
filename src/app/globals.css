@@ -3011,3 +3011,48 @@ select {
     transition: none;
   }
 }
+
+
+/* Homepage featured products use the same colored cards as the catalog */
+.home-product-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 42px 24px;
+}
+.home-product-grid .home-product-2,
+.home-product-grid .home-product-3 {
+  margin-top: 0;
+}
+.home-product-grid .catalog-product-image .product-index {
+  right: auto;
+}
+.home-product-copy {
+  min-height: 190px;
+}
+@media(max-width:900px) {
+  .home-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 18px;
+  }
+  .home-product-grid .home-product-3 {
+    display: block;
+  }
+}
+@media(max-width:700px) {
+  .home-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 12px;
+  }
+  .home-product-copy {
+    min-height: 180px;
+    padding: 13px 12px 15px;
+  }
+  .home-product-copy h2 {
+    font-size: 13px;
+  }
+}
+@media(max-width:390px) {
+  .home-product-grid {
+    grid-template-columns: 1fr;
+  }
+}
