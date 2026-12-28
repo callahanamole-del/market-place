@@ -3,7 +3,7 @@ import Link from "next/link";
 import bannerOne from "../../data/banners/001.jpg";
 import bannerThree from "../../data/banners/003.jpg";
 import bannerFour from "../../data/banners/004.jpg";
-import bannerTwo from "../../data/banners/002.jpg";
+import bannerTwo from "../../data/banners/002.png";
 import bannerFive from "../../data/banners/005.jpg";
 import bannerSix from "../../data/banners/006.jpg";
 import bannerSeven from "../../data/banners/007.jpg";
