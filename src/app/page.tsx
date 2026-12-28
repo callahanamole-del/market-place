@@ -67,7 +67,7 @@ export default async function HomePage() {
             "--banner-mobile-height": banner.mobileHeight,
             "--banner-small-mobile-width": banner.smallMobileWidth,
             "--banner-small-mobile-height": banner.smallMobileHeight,
-          } as React.CSSProperties}
+          } as import("react").CSSProperties}
         >
           <div className="campaign-frame-image"><Image src={banner.img} alt={`تصویر کمپین بازارچه شماره ${banner.index}`} fill sizes={banner.sizes} /></div>
           <figcaption><span>۰{banner.index} / ویترین بازارچه</span><span>نگاهی تازه، انتخابی تازه</span></figcaption>
