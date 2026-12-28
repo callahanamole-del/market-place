@@ -180,14 +180,14 @@ export async function getProductCatalog(input: {
   if (keyword.length > 100) throw new Error("SEARCH_TOO_LONG");
   const categoryId = (input.category ?? "").trim();
   const minRaw = (input.minPrice ?? "").trim(), maxRaw = (input.maxPrice ?? "").trim();
-  const validPrice = (v: string) => /^\\d{1,14}$/.test(v);
+  const validPrice = (v: string) => /^\d{1,14}$/.test(v);
   if (minRaw && !validPrice(minRaw)) throw new Error("INVALID_MIN_PRICE");
   if (maxRaw && !validPrice(maxRaw)) throw new Error("INVALID_MAX_PRICE");
   if (minRaw && maxRaw && BigInt(minRaw) > BigInt(maxRaw)) throw new Error("MIN_PRICE_EXCEEDS_MAX");
   const sort = (input.sort || "newest") as CatalogSort;
   if (!["newest", "price_asc", "price_desc"].includes(sort)) throw new Error("INVALID_SORT");
   const pageRaw = input.page ?? "1";
-  if (!/^\\d+$/.test(pageRaw) || Number(pageRaw) < 1 || Number(pageRaw) > 1_000_000) throw new Error("INVALID_PAGE");
+  if (!/^\d+$/.test(pageRaw) || Number(pageRaw) < 1 || Number(pageRaw) > 1_000_000) throw new Error("INVALID_PAGE");
   const page = Number(pageRaw), pageSize = 12;
   if (categoryId && !await db.category.findUnique({ where: { id: categoryId }, select: { id: true } })) throw new Error("INVALID_CATEGORY");
   const where: Prisma.ProductWhereInput = {
