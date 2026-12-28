@@ -1,19 +1,48 @@
 import Link from "next/link";
-import { getPublicProducts } from "@/server/products/service";
 import { getCurrentUser } from "@/server/auth/service";
+import { listCategories, getProductCatalog } from "@/server/products/service";
 import { translateCategory } from "@/lib/fa";
 
-const toman = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
-
-export default async function ProductsPage() {
-  const [products, user] = await Promise.all([getPublicProducts(), getCurrentUser()]);
+type Search = { q?: string; category?: string; minPrice?: string; maxPrice?: string; sort?: string; page?: string };
+const toman = (value: string | number) => new Intl.NumberFormat("fa-IR").format(Number(value));
+function hrefFor(search: Search, page: number) {
+  const params = new URLSearchParams();
+  if (search.q) params.set("q", search.q);
+  if (search.category) params.set("category", search.category);
+  if (search.minPrice) params.set("minPrice", search.minPrice);
+  if (search.maxPrice) params.set("maxPrice", search.maxPrice);
+  if (search.sort && search.sort !== "newest") params.set("sort", search.sort);
+  if (page > 1) params.set("page", String(page));
+  const query = params.toString();
+  return query ? `/products?${query}` : "/products";
+}
+export default async function ProductsPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const search = await searchParams;
+  const [user, categories] = await Promise.all([getCurrentUser(), listCategories()]);
+  let result;
+  let error = "";
+  try { result = await getProductCatalog(search); }
+  catch (e) { error = e instanceof Error ? e.message : "خطایی رخ داد."; }
   return <main className="account-wrap">
-    <nav className="nav"><Link className="brand" href="/">بازارچه</Link><div className="nav-links">{user ? <><Link href="/account/products">محصولات من</Link><Link href="/account">حساب کاربری</Link></> : <><Link href="/login">ورود</Link><Link href="/register">ثبت‌نام</Link></>}</div></nav>
-    <div className="page-heading"><div><h1>جست‌وجوی محصولات</h1><p className="muted">محصولات ارائه‌شده توسط اعضای بازارچه را ببینید.</p></div>{user && <Link className="button" href="/account/products/new">ثبت محصول</Link>}</div>
-    {products.length === 0 ? <section className="empty-panel"><h2>هنوز محصولی منتشر نشده است</h2><p className="muted">اولین محصول را شما ثبت کنید. همه کاربران می‌توانند فروشنده باشند.</p><Link className="button" href={user ? "/account/products/new" : "/register"}>{user ? "ثبت محصول" : "ایجاد حساب کاربری"}</Link></section> :
-    <div className="public-product-grid">{products.map(product=><Link className="public-product-card" href={`/products/${product.id}`} key={product.id}>
-      {product.images[0] ? <img src={`/api/product-images/${product.images[0].id}`} alt={product.title || "محصول"}/> : <div className="product-placeholder">بدون تصویر</div>}
-      <div className="public-product-copy"><span className={`status status-${product.status.toLowerCase()}`}>{product.status === "OUT_OF_STOCK" ? "ناموجود" : "موجود"}</span><h2>{product.title}</h2><p className="muted">{translateCategory(product.category?.name)} · فروشنده: {product.owner.name}</p><strong>{toman(Number(product.price))} تومان</strong></div>
-    </Link>)}</div>}
+    <nav className="nav"><Link className="brand" href="/">بازارچه</Link><div className="nav-links"><Link href="/cart">سبد خرید</Link>{user ? <><Link href="/account/products">محصولات من</Link><Link href="/account">حساب کاربری</Link></> : <><Link href="/login">ورود</Link><Link href="/register">ثبت‌نام</Link></>}</div></nav>
+    <div className="page-heading"><div><h1>جست‌وجوی محصولات</h1><p className="muted">محصولات منتشرشده در بازارچه را جست‌وجو و مقایسه کنید.</p></div>{user && <Link className="button" href="/account/products/new">ثبت محصول</Link>}</div>
+    <form className="catalog-filters" action="/products" method="get">
+      <label className="catalog-search">جست‌وجوی نام محصول<input name="q" defaultValue={search.q} maxLength={100} placeholder="مثلاً کفش، کتاب یا لپ‌تاپ"/></label>
+      <label>دسته‌بندی<select name="category" defaultValue={search.category || ""}><option value="">همه دسته‌ها</option>{categories.map(category=><option key={category.id} value={category.id}>{translateCategory(category.name)}</option>)}</select></label>
+      <label>حداقل قیمت (تومان)<input name="minPrice" inputMode="numeric" defaultValue={search.minPrice} placeholder="بدون محدودیت"/></label>
+      <label>حداکثر قیمت (تومان)<input name="maxPrice" inputMode="numeric" defaultValue={search.maxPrice} placeholder="بدون محدودیت"/></label>
+      <label>مرتب‌سازی<select name="sort" defaultValue={search.sort || "newest"}><option value="newest">جدیدترین</option><option value="price_asc">ارزان‌ترین</option><option value="price_desc">گران‌ترین</option></select></label>
+      <div className="catalog-filter-actions"><button className="button" type="submit">اعمال فیلترها</button><Link className="text-link" href="/products">پاک کردن فیلترها</Link></div>
+    </form>
+    {error ? <section className="empty-panel"><h2>فیلترهای واردشده معتبر نیستند</h2><p className="notice">{error}</p><p className="muted">قیمت‌ها باید عدد صحیح و نامنفی باشند و حداقل قیمت از حداکثر بیشتر نباشد.</p><Link className="button" href="/products">بازگشت به فهرست محصولات</Link></section> :
+      result && <><div className="catalog-result-heading"><strong>{toman(result.total)} محصول</strong><span className="muted">صفحه {toman(result.page)} از {toman(Math.max(result.totalPages,1))}</span></div>
+      {result.products.length === 0 ? <section className="empty-panel"><h2>محصولی پیدا نشد</h2><p className="muted">عبارت جست‌وجو یا فیلترها را تغییر دهید.</p><Link className="button" href="/products">نمایش همه محصولات</Link></section> :
+      <div className="public-product-grid">{result.products.map(product=><Link className="public-product-card" href={`/products/${product.id}`} key={product.id}>
+        {product.images[0] ? <img src={`/api/product-images/${product.images[0].id}`} alt={product.title || "محصول"}/> : <div className="product-placeholder">بدون تصویر</div>}
+        <div className="public-product-copy"><span className={`status status-${product.status.toLowerCase()}`}>{product.status === "OUT_OF_STOCK" ? "ناموجود" : "موجود"}</span><h2>{product.title}</h2><p className="muted">{translateCategory(product.category?.name)} · فروشنده: {product.owner.name}</p><strong>{product.price === null ? "قیمت اعلام نشده" : `${toman(product.price.toString())} تومان`}</strong></div>
+      </Link>)}</div>}
+      {result.totalPages > 1 && <nav className="catalog-pagination" aria-label="صفحه‌بندی">{result.page > 1 && <Link href={hrefFor(search,result.page-1)}>صفحه قبل</Link>}<span>صفحه {toman(result.page)} از {toman(result.totalPages)}</span>{result.page < result.totalPages && <Link href={hrefFor(search,result.page+1)}>صفحه بعد</Link>}</nav>}
+      {result.page > result.totalPages && <section className="empty-panel"><p>این صفحه دیگر محصولی ندارد.</p><Link className="button" href={hrefFor(search,1)}>رفتن به صفحه اول</Link></section>}
+      </>}
   </main>;
 }
