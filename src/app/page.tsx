@@ -55,10 +55,22 @@ export default async function HomePage() {
         <p>ویترین را پایین‌تر دنبال کنید؛ مجموعه‌ای از قاب‌های تازه برای کشف حال‌وهوای بازارچه.</p>
       </div>
       <div className="campaign-scroll-gallery">
-        {campaignBanners.map((banner, index) => <figure className={`campaign-frame campaign-frame-${index + 1}`} key={index}>
-          <div className="campaign-frame-image"><Image src={banner.img} alt={`تصویر کمپین بازارچه شماره ${banner.index}`}
-           fill sizes={banner.sizes} /></div>
-          <figcaption><span>۰{index + 1} / ویترین بازارچه</span><span>نگاهی تازه، انتخابی تازه</span></figcaption>
+        {campaignBanners.map((banner) => <figure
+          className="campaign-frame"
+          key={banner.index}
+          style={{
+            "--banner-width": banner.width,
+            "--banner-height": banner.height,
+            "--banner-tablet-width": banner.tabletWidth,
+            "--banner-tablet-height": banner.tabletHeight,
+            "--banner-mobile-width": banner.mobileWidth,
+            "--banner-mobile-height": banner.mobileHeight,
+            "--banner-small-mobile-width": banner.smallMobileWidth,
+            "--banner-small-mobile-height": banner.smallMobileHeight,
+          } as React.CSSProperties}
+        >
+          <div className="campaign-frame-image"><Image src={banner.img} alt={`تصویر کمپین بازارچه شماره ${banner.index}`} fill sizes={banner.sizes} /></div>
+          <figcaption><span>۰{banner.index} / ویترین بازارچه</span><span>نگاهی تازه، انتخابی تازه</span></figcaption>
         </figure>)}
       </div>
       <div className="campaign-scroll-note"><span>ادامه بدهید</span><span aria-hidden="true">↓</span></div>
