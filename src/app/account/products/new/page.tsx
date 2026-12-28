@@ -7,5 +7,5 @@ import { ProductForm } from "@/components/product-form";
 export default async function NewProductPage() {
   if (!await getCurrentUser()) redirect("/login");
   const categories = await listCategories();
-  return <main className="account-wrap"><nav className="nav"><Link className="brand" href="/">marketplace</Link><Link href="/account/products">My products</Link></nav><h1 className="page-title">Add a product</h1><p className="muted">Every registered account can sell on the marketplace.</p><section className="account-panel"><ProductForm categories={categories}/></section></main>;
+  return <main className="account-wrap"><nav className="nav"><Link className="brand" href="/">بازارچه</Link><Link href="/account/products">محصولات من</Link></nav><h1 className="page-title">ثبت محصول جدید</h1><p className="muted">تمام کاربران ثبت‌نام‌شده می‌توانند در بازارچه فروشنده باشند.</p><section className="account-panel"><ProductForm categories={categories}/></section></main>;
 }

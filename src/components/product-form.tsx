@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useState } from "react";
+import { translateCategory } from "@/lib/fa";
 
 type Category = { id: string; name: string };
 type Image = { id: string; position: number };
@@ -22,7 +23,7 @@ export function ProductForm({ categories, product }: Props) {
   async function api(url: string, method: string, body?: BodyInit, json = true) {
     const response = await fetch(url, { method, ...(body ? { body } : {}), ...(json ? { headers: { "Content-Type": "application/json" } } : {}) });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Request failed.");
+    if (!response.ok) throw new Error(data.error || "درخواست ناموفق بود.");
     return data;
   }
 
@@ -38,9 +39,9 @@ export function ProductForm({ categories, product }: Props) {
         Array.from(files).forEach(file => form.append("images", file));
         await api(`/api/products/${saved.id}/images`, "POST", form, false);
       }
-      setMessage("Product saved successfully.");
+      setMessage("محصول با موفقیت ذخیره شد.");
       window.location.assign("/account/products");
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not save product."); }
+    } catch (e) { setError(e instanceof Error ? e.message : "ذخیره محصول انجام نشد."); }
     finally { setBusy(false); }
   }
 
@@ -49,7 +50,7 @@ export function ProductForm({ categories, product }: Props) {
     try {
       await api(`/api/products/${product.id}/images/${imageId}`, "DELETE", undefined, false);
       setImages(current => current.filter(image => image.id !== imageId));
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not remove image."); }
+    } catch (e) { setError(e instanceof Error ? e.message : "حذف تصویر انجام نشد."); }
   }
 
   async function moveImage(index: number, direction: -1 | 1) {
@@ -60,24 +61,24 @@ export function ProductForm({ categories, product }: Props) {
     [next[index], next[target]] = [next[target], next[index]];
     setImages(next);
     try { await api(`/api/products/${product.id}/images`, "PATCH", JSON.stringify({ imageIds: next.map(image => image.id) })); }
-    catch (e) { setError(e instanceof Error ? e.message : "Could not reorder images."); setImages(images); }
+    catch (e) { setError(e instanceof Error ? e.message : "تغییر ترتیب تصاویر انجام نشد."); setImages(images); }
   }
 
   return <form className="product-form" onSubmit={save}>
     {error && <div className="notice error" role="alert">{error}</div>}
     {message && <div className="notice" role="status">{message}</div>}
-    <label className="field"><span>Product title</span><input required={status !== "DRAFT"} maxLength={120} value={title} onChange={e => setTitle(e.target.value)} placeholder="What are you selling?"/></label>
-    <label className="field"><span>Description</span><textarea required={status !== "DRAFT"} maxLength={5000} rows={6} value={description} onChange={e => setDescription(e.target.value)} placeholder="Describe the product, its condition, and important details."/></label>
+    <label className="field"><span>عنوان محصول</span><input required={status !== "DRAFT"} maxLength={120} value={title} onChange={e => setTitle(e.target.value)} placeholder="چه محصولی برای فروش دارید؟"/></label>
+    <label className="field"><span>توضیحات</span><textarea required={status !== "DRAFT"} maxLength={5000} rows={6} value={description} onChange={e => setDescription(e.target.value)} placeholder="محصول، وضعیت و ویژگی‌های مهم آن را توضیح دهید."/></label>
     <div className="account-grid">
-      <label className="field"><span>Category</span><select required={status !== "DRAFT"} value={categoryId} onChange={e => setCategoryId(e.target.value)}><option value="">Choose a category</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-      <label className="field"><span>Price (Toman)</span><input type="number" min="0" step="1" max="99999999999999" value={price} onChange={e => setPrice(e.target.value)} placeholder="e.g. 250000" required={status !== "DRAFT"}/></label>
-      <label className="field"><span>Available stock</span><input type="number" min="0" step="1" max="2000000000" required value={stock} onChange={e => setStock(e.target.value)}/></label>
-      <label className="field"><span>Publication</span><select value={status} onChange={e => setStatus(e.target.value)}><option value="DRAFT">Save as draft</option><option value="ACTIVE">Publish product</option><option value="INACTIVE">Inactive</option></select></label>
+      <label className="field"><span>Category</span><select required={status !== "DRAFT"} value={categoryId} onChange={e => setCategoryId(e.target.value)}><option value="">انتخاب Category</option>{categories.map(category => <option key={category.id} value={category.id}>{translateCategory(category.name)}</option>)}</select></label>
+      <label className="field"><span>قیمت (تومان)</span><input type="number" min="0" step="1" max="99999999999999" value={price} onChange={e => setPrice(e.target.value)} placeholder="مثلاً ۲۵۰۰۰۰" required={status !== "DRAFT"}/></label>
+      <label className="field"><span>موجودی</span><input type="number" min="0" step="1" max="2000000000" required value={stock} onChange={e => setStock(e.target.value)}/></label>
+      <label className="field"><span>وضعیت انتشار</span><select value={status} onChange={e => setStatus(e.target.value)}><option value="DRAFT">ذخیره پیش‌نویس</option><option value="ACTIVE">انتشار محصول</option><option value="INACTIVE">غیرفعال</option></select></label>
     </div>
-    <div className="field"><span>Product images (up to 5 total, JPG/PNG/WebP, 5 MB each)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e => setFiles(e.target.files)}/></div>
-    {product && images.length > 0 && <div className="image-manager"><strong>Current images (first image is the thumbnail)</strong><div className="image-row">{images.map((image,index)=><div className="managed-image" key={image.id}><img src={`/api/product-images/${image.id}`} alt={`Product image ${index+1}`}/><div><button type="button" className="text-button" disabled={index===0} onClick={()=>moveImage(index,-1)}>←</button><button type="button" className="text-button" disabled={index===images.length-1} onClick={()=>moveImage(index,1)}>→</button><button type="button" className="text-button danger" onClick={()=>removeImage(image.id)}>Remove</button></div></div>)}</div></div>}
-    <p className="muted">Drafts can be incomplete. Publishing requires a title, description, category, price, and stock value. Images are optional.</p>
-    <button className="button" disabled={busy}>{busy ? "Saving…" : product ? "Save changes" : "Create product"}</button>
-    <a className="text-link cancel-link" href="/account/products">Cancel</a>
+    <div className="field"><span>تصاویر محصول (حداکثر ۵ تصویر، JPG/PNG/WebP، هرکدام تا ۵ مگابایت)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e => setFiles(e.target.files)}/></div>
+    {product && images.length > 0 && <div className="image-manager"><strong>تصاویر فعلی (تصویر اول، تصویر اصلی محصول است)</strong><div className="image-row">{images.map((image,index)=><div className="managed-image" key={image.id}><img src={`/api/product-images/${image.id}`} alt={`Product image ${index+1}`}/><div><button type="button" className="text-button" disabled={index===0} onClick={()=>moveImage(index,-1)}>←</button><button type="button" className="text-button" disabled={index===images.length-1} onClick={()=>moveImage(index,1)}>→</button><button type="button" className="text-button danger" onClick={()=>removeImage(image.id)}>حذف</button></div></div>)}</div></div>}
+    <p className="muted">پیش‌نویس می‌تواند ناقص باشد. برای انتشار، عنوان، توضیحات، Category، قیمت و موجودی لازم است. افزودن تصویر اختیاری است.</p>
+    <button className="button" disabled={busy}>{busy ? "در حال ذخیره…" : product ? "ذخیره تغییرات" : "ثبت محصول"}</button>
+    <a className="text-link cancel-link" href="/account/products">انصراف</a>
   </form>;
 }
