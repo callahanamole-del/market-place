@@ -6,7 +6,7 @@ function respond(error: unknown) {
   const message = error instanceof Error ? error.message : "Unexpected error.";
   const status = message === "UNAUTHENTICATED" ? 401 :
     message === "CART_ITEM_NOT_FOUND" ? 404 :
-    message === "PRODUCT_UNAVAILABLE" || message === "INSUFFICIENT_STOCK" || message === "CART_ITEMS_UNAVAILABLE" || message === "CART_EMPTY" ? 409 :
+    message === "PRODUCT_UNAVAILABLE" || message === "PRICE_UNAVAILABLE" || message === "INSUFFICIENT_STOCK" || message === "CART_ITEMS_UNAVAILABLE" || message === "CART_EMPTY" ? 409 :
     message.includes("Invalid") || message.includes("Too") || message.includes("expected") ? 400 : 500;
   if (status === 500) console.error("Cart request failed:", error);
   return NextResponse.json({ error: status === 500 ? "درخواست سبد خرید انجام نشد." : message }, { status });
