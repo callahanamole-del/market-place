@@ -3,11 +3,18 @@ import Link from "next/link";
 import bannerOne from "../../data/banners/001.jpg";
 import bannerThree from "../../data/banners/003.jpg";
 import bannerFour from "../../data/banners/004.jpg";
+import bannerTwo from "../../data/banners/002.jpg";
+import bannerFive from "../../data/banners/005.jpg";
+import bannerSix from "../../data/banners/006.jpg";
+import bannerSeven from "../../data/banners/007.jpg";
+import bannerEight from "../../data/banners/008.jpg";
+import bannerNine from "../../data/banners/009.jpg";
 import { getCurrentUser } from "@/server/auth/service";
 import { getPublicProducts } from "@/server/products/service";
 
 const toman = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 const heroBanners = [bannerOne, bannerThree, bannerFour];
+const campaignBanners = [bannerTwo, bannerFive, bannerSix, bannerSeven, bannerEight, bannerNine];
 
 export default async function HomePage() {
   const [user, products] = await Promise.all([getCurrentUser(), getPublicProducts()]);
@@ -41,6 +48,19 @@ export default async function HomePage() {
       <div className="hero-side-note">A PLACE FOR GOOD FINDS — EST. 2026</div>
     </section>
     <section className="editorial-intro"><span className="eyebrow">فلسفه بازارچه</span><p>هر کالا داستانی دارد؛ <strong>مهم این است که داستان بعدی‌اش کجا نوشته شود.</strong></p><Link className="text-link" href="/products">از میان انتخاب‌ها ببینید ←</Link></section>
+    <section className="campaign-showcase" aria-labelledby="campaign-showcase-title">
+      <div className="campaign-showcase-heading">
+        <div><span className="eyebrow">روایت تصویری بازارچه</span><h2 id="campaign-showcase-title">برای دیدن،<br/><em>بیشتر ورق بزنید.</em></h2></div>
+        <p>ویترین را پایین‌تر دنبال کنید؛ مجموعه‌ای از قاب‌های تازه برای کشف حال‌وهوای بازارچه.</p>
+      </div>
+      <div className="campaign-scroll-gallery">
+        {campaignBanners.map((banner, index) => <figure className={`campaign-frame campaign-frame-${index + 1}`} key={index}>
+          <div className="campaign-frame-image"><Image src={banner} alt={`تصویر کمپین بازارچه شماره ${index + 1}`} fill sizes="(max-width: 700px) 85vw, 48vw" /></div>
+          <figcaption><span>۰{index + 1} / ویترین بازارچه</span><span>نگاهی تازه، انتخابی تازه</span></figcaption>
+        </figure>)}
+      </div>
+      <div className="campaign-scroll-note"><span>ادامه بدهید</span><span aria-hidden="true">↓</span></div>
+    </section>
     {products.length > 0 && <section className="home-featured">
       <div className="section-heading-editorial"><div><span className="eyebrow">تازه واردها</span><h2>چیزهای تازه،<br/>برای نگاه دوباره.</h2></div><Link className="text-link" href="/products">مشاهده همه محصولات <span aria-hidden="true">←</span></Link></div>
       <div className="public-product-grid home-product-grid">{products.slice(0,3).map((product,index)=><Link className={`public-product-card home-product-card home-product-${index+1}`} href={`/products/${product.id}`} key={product.id}>
