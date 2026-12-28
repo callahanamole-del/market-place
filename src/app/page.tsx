@@ -14,7 +14,7 @@ import { getPublicProducts } from "@/server/products/service";
 
 const toman = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 const heroBanners = [bannerOne, bannerThree, bannerFour];
-const campaignBanners = [bannerTwo, bannerFive, bannerSix, bannerSeven, bannerEight, bannerNine];
+const campaignBanners = [bannerTwo, bannerFive, bannerSix, bannerSeven, bannerEight, bannerNine, bannerOne, bannerThree, bannerFour];
 
 export default async function HomePage() {
   const [user, products] = await Promise.all([getCurrentUser(), getPublicProducts()]);
