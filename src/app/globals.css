@@ -49,3 +49,5 @@ input[type=email],input[type=password]{text-align:right}
 @media(max-width:520px){.catalog-filters{grid-template-columns:1fr}.catalog-search{grid-column:auto}.catalog-filter-actions{flex-wrap:wrap}.cart-line{grid-template-columns:82px minmax(0,1fr);gap:12px;padding:11px}.cart-line>img,.cart-line-image{width:82px;height:82px}.cart-line-info h2{font-size:15px}.cart-line-actions{align-items:flex-start;flex-direction:column;gap:8px}}
 
 .quantity-control{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}.quantity-control button{width:30px;height:30px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--brand);font-weight:700;cursor:pointer}.quantity-control button:disabled{opacity:.35;cursor:not-allowed}
+
+.catalog-loading-block{height:42px;border-radius:8px;background:#f0edf3}.catalog-skeleton{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}.catalog-skeleton>div{height:180px;background:#f0edf3;border-radius:7px;margin-bottom:12px}.catalog-skeleton>span{display:block;height:12px;width:75%;background:#f0edf3;border-radius:6px;margin:9px 0}.catalog-skeleton>span:last-child{width:45%}
