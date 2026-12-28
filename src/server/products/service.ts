@@ -14,7 +14,7 @@ const productSchema = z.object({
   status: z.enum(["DRAFT", "ACTIVE", "INACTIVE"]).optional()
 }).strict();
 
-const publicStatuses = [ProductStatus.ACTIVE, ProductStatus.OUT_OF_STOCK];
+const publicStatuses: ProductStatus[] = [ProductStatus.ACTIVE, ProductStatus.OUT_OF_STOCK];
 function publicProductWhere() {
   return { deletedAt: null, status: { in: publicStatuses }, owner: { isActive: true } } as const;
 }
@@ -66,7 +66,7 @@ export async function createProduct(input: unknown) {
   const title = data.title ?? null, description = data.description ?? null;
   const categoryId = data.categoryId ?? null, price = toPrice(data.price) ?? null;
   const stock = data.stock ?? 0;
-  let status = ProductStatus.DRAFT;
+  let status: ProductStatus = ProductStatus.DRAFT;
   if (data.status === "ACTIVE") {
     await validatePublishable({ title, description, categoryId, price, stock });
     status = publicationStatus(stock);
