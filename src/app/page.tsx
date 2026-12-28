@@ -35,7 +35,7 @@ export default async function HomePage() {
     <section className="editorial-intro"><span className="eyebrow">فلسفه بازارچه</span><p>هر کالا داستانی دارد؛ <strong>مهم این است که داستان بعدی‌اش کجا نوشته شود.</strong></p><Link className="text-link" href="/products">از میان انتخاب‌ها ببینید ←</Link></section>
     {products.length > 0 && <section className="home-featured">
       <div className="section-heading-editorial"><div><span className="eyebrow">تازه واردها</span><h2>چیزهای تازه،<br/>برای نگاه دوباره.</h2></div><Link className="text-link" href="/products">مشاهده همه محصولات <span aria-hidden="true">←</span></Link></div>
-      <div className="public-product-grid home-product-grid">{products.slice(0,4).map((product,index)=><Link className={`public-product-card home-product-card home-product-${index+1}`} href={`/products/${product.id}`} key={product.id}>
+      <div className="public-product-grid home-product-grid">{products.slice(0,3).map((product,index)=><Link className={`public-product-card home-product-card home-product-${index+1}`} href={`/products/${product.id}`} key={product.id}>
         <div className="product-image-wrap">{product.images[0]?<img src={`/api/product-images/${product.images[0].id}`} alt={product.title||"محصول"}/>:<div className="product-placeholder">بدون تصویر</div>}<span className="product-index">{String(index+1).padStart(2,"0")}</span></div>
         <div className="public-product-copy"><div className="product-card-meta"><span>انتخاب بازارچه</span><span>↗</span></div><h3>{product.title}</h3><p className="muted">{product.owner.name}</p><strong>{toman(Number(product.price))} تومان</strong></div>
       </Link>)}</div>
