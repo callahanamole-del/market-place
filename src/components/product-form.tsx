@@ -1,15 +1,16 @@
 "use client";
 import { FormEvent, useState } from "react";
+import { translateCategory } from "@/lib/fa";
 
-type دسته‌بندی = { id: string; name: string };
+type Category = { id: string; name: string };
 type Image = { id: string; position: number };
 type ProductDraft = { id: string; title: string | null; description: string | null; categoryId: string | null; price: string | null; stock: number; status: string; images: Image[] };
-type Props = { categories: دسته‌بندی[]; product?: ProductDraft };
+type Props = { categories: Category[]; product?: ProductDraft };
 
 export function ProductForm({ categories, product }: Props) {
   const [title, setTitle] = useState(product?.title ?? "");
-  const [description, setتوضیحات] = useState(product?.description ?? "");
-  const [categoryId, setدسته‌بندیId] = useState(product?.categoryId ?? "");
+  const [description, setDescription] = useState(product?.description ?? "");
+  const [categoryId, setCategoryId] = useState(product?.categoryId ?? "");
   const [price, setPrice] = useState(product?.price ?? "");
   const [stock, setStock] = useState(String(product?.stock ?? 0));
   const [status, setStatus] = useState(product?.status ?? "DRAFT");
@@ -67,16 +68,16 @@ export function ProductForm({ categories, product }: Props) {
     {error && <div className="notice error" role="alert">{error}</div>}
     {message && <div className="notice" role="status">{message}</div>}
     <label className="field"><span>عنوان محصول</span><input required={status !== "DRAFT"} maxLength={120} value={title} onChange={e => setTitle(e.target.value)} placeholder="چه محصولی برای فروش دارید؟"/></label>
-    <label className="field"><span>توضیحات</span><textarea required={status !== "DRAFT"} maxLength={5000} rows={6} value={description} onChange={e => setتوضیحات(e.target.value)} placeholder="محصول، وضعیت و ویژگی‌های مهم آن را توضیح دهید."/></label>
+    <label className="field"><span>توضیحات</span><textarea required={status !== "DRAFT"} maxLength={5000} rows={6} value={description} onChange={e => setDescription(e.target.value)} placeholder="محصول، وضعیت و ویژگی‌های مهم آن را توضیح دهید."/></label>
     <div className="account-grid">
-      <label className="field"><span>دسته‌بندی</span><select required={status !== "DRAFT"} value={categoryId} onChange={e => setدسته‌بندیId(e.target.value)}><option value="">انتخاب دسته‌بندی</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+      <label className="field"><span>Category</span><select required={status !== "DRAFT"} value={categoryId} onChange={e => setCategoryId(e.target.value)}><option value="">انتخاب Category</option>{categories.map(category => <option key={category.id} value={category.id}>{translateCategory(category.name)}</option>)}</select></label>
       <label className="field"><span>قیمت (تومان)</span><input type="number" min="0" step="1" max="99999999999999" value={price} onChange={e => setPrice(e.target.value)} placeholder="مثلاً ۲۵۰۰۰۰" required={status !== "DRAFT"}/></label>
       <label className="field"><span>موجودی</span><input type="number" min="0" step="1" max="2000000000" required value={stock} onChange={e => setStock(e.target.value)}/></label>
       <label className="field"><span>وضعیت انتشار</span><select value={status} onChange={e => setStatus(e.target.value)}><option value="DRAFT">ذخیره پیش‌نویس</option><option value="ACTIVE">انتشار محصول</option><option value="INACTIVE">غیرفعال</option></select></label>
     </div>
     <div className="field"><span>تصاویر محصول (حداکثر ۵ تصویر، JPG/PNG/WebP، هرکدام تا ۵ مگابایت)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e => setFiles(e.target.files)}/></div>
     {product && images.length > 0 && <div className="image-manager"><strong>تصاویر فعلی (تصویر اول، تصویر اصلی محصول است)</strong><div className="image-row">{images.map((image,index)=><div className="managed-image" key={image.id}><img src={`/api/product-images/${image.id}`} alt={`Product image ${index+1}`}/><div><button type="button" className="text-button" disabled={index===0} onClick={()=>moveImage(index,-1)}>←</button><button type="button" className="text-button" disabled={index===images.length-1} onClick={()=>moveImage(index,1)}>→</button><button type="button" className="text-button danger" onClick={()=>removeImage(image.id)}>حذف</button></div></div>)}</div></div>}
-    <p className="muted">پیش‌نویس می‌تواند ناقص باشد. برای انتشار، عنوان، توضیحات، دسته‌بندی، قیمت و موجودی لازم است. افزودن تصویر اختیاری است.</p>
+    <p className="muted">پیش‌نویس می‌تواند ناقص باشد. برای انتشار، عنوان، توضیحات، Category، قیمت و موجودی لازم است. افزودن تصویر اختیاری است.</p>
     <button className="button" disabled={busy}>{busy ? "در حال ذخیره…" : product ? "ذخیره تغییرات" : "ثبت محصول"}</button>
     <a className="text-link cancel-link" href="/account/products">انصراف</a>
   </form>;
