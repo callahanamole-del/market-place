@@ -8,7 +8,7 @@ export default async function HomePage() {
   const [user, products] = await Promise.all([getCurrentUser(), getPublicProducts()]);
   return <main className="home">
     <nav className="nav"><Link className="brand" href="/">بازارچه</Link><div className="nav-links">
-      <Link href="/products">مشاهده محصولات</Link>
+      <Link href="/products">مشاهده محصولات</Link><Link href="/cart">سبد خرید</Link>
       {user ? <><Link href="/account/products">محصولات من</Link><Link href="/account">حساب کاربری</Link><form action="/api/auth/logout" method="post"><button className="link-button">خروج</button></form></> : <><Link href="/login">ورود</Link><Link className="button small" href="/register">ثبت‌نام</Link></>}
     </div></nav>
     <section className="hero"><span className="eyebrow">بازارچه‌ای برای همه</span><h1>چیزی که دنبالش هستی را<br/><em>اینجا پیدا کن.</em></h1><p>با یک حساب کاربری خرید کن یا محصولاتت را برای فروش ثبت کن. برای فروش نیازی به ثبت‌نام جداگانه نیست.</p>

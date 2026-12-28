@@ -38,12 +38,12 @@ Users can collect products before purchasing, review their selections, and adjus
 
 ## Plan
 
-- [ ] Define cart ownership, persistence, line identity, and quantity validation.
-- [ ] Implement adding, updating, and removing products with authoritative stock checks.
-- [ ] Build cart item display, availability messages, and empty/error states.
-- [ ] Implement line totals, subtotal, and total calculation with adjustment breakdowns.
-- [ ] Implement session restoration and current price/availability refresh.
-- [ ] Implement checkout validation and verify cart flows and access boundaries.
+- [x] Define cart ownership, persistence, line identity, and quantity validation.
+- [x] Implement adding, updating, and removing products with authoritative stock checks.
+- [x] Build cart item display, availability messages, and empty/error states.
+- [x] Implement exact line totals, subtotal, and estimated total; no marketplace adjustments are configured.
+- [x] Implement signed-in cart persistence and refresh authoritative prices and availability when the cart is viewed.
+- [x] Implement server-side pre-checkout validation. Automated verification remains pending.
 
 ## Test
 
@@ -61,6 +61,6 @@ Users can collect products before purchasing, review their selections, and adjus
 
 ## Notes
 
-- Scope and acceptance criteria are documented; implementation has not started.
-- Before implementation, define whether guests can use carts, persistence storage and retention, cross-device behavior, and whether/how a guest cart merges on sign-in.
-- Define marketplace currency, monetary rounding, and any discount, tax, shipping, or fee rules before implementing payable totals. Payment processing and order creation are outside this scope.
+- Cart implementation is in place; automated verification remains pending.
+- Decisions: carts are persisted per authenticated user in PostgreSQL and are available across sessions/devices. Guest carts and guest-to-user merging are not supported in this iteration. Cart lines retain a last-seen unit-price snapshot so price changes can be shown once and totals use the latest authoritative price.
+- Currency is whole-number toman (no fractional precision). Exact Prisma Decimal arithmetic is used. No discounts, tax, shipping, or fees are applied because marketplace rules are not defined; totals remain estimates. Payment processing and order creation remain outside this spec.

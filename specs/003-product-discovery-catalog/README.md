@@ -38,11 +38,11 @@ Buyers can discover products published by other users, narrow the catalog to rel
 
 ## Plan
 
-- [ ] Implement public catalog queries with product visibility and public seller field rules.
-- [ ] Implement title search and combined category/price filtering with validation.
-- [ ] Implement newest and price sorting with deterministic tie-breakers and pagination.
-- [ ] Build catalog cards, query controls, URL state, and loading/empty/error states.
-- [ ] Build product details with ordered images, availability, and seller information.
+- [x] Implement public catalog queries with product visibility and public seller field rules.
+- [x] Implement title search and combined category/price filtering with validation.
+- [x] Implement newest and price sorting with deterministic tie-breakers and pagination.
+- [x] Build catalog cards, query controls, URL state, and loading/empty/error states.
+- [x] Build product details with ordered images, availability, and seller information.
 - [ ] Verify combined discovery flows, public access boundaries, and browser navigation.
 
 ## Test
@@ -62,6 +62,6 @@ Buyers can discover products published by other users, narrow the catalog to rel
 
 ## Notes
 
-- Scope and acceptance criteria are documented; implementation has not started.
-- Before implementation, define default/maximum page sizes, keyword length limits, and which seller profile fields are public beyond display name and identifier.
+- Catalog implementation is in place; automated verification remains pending.
+- Decisions: catalog page size is 12; title keyword limit is 100 characters; public seller fields are display name and stable user identifier only. Price bounds are whole-number toman values and inclusive.
 - Relevance ranking, recommendations, reviews, and additional filters are outside this scope.
