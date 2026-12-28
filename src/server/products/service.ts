@@ -3,6 +3,7 @@ import { ProductStatus, Prisma } from "@prisma/client";
 import { z } from "zod";
 import { db } from "@/server/db/client";
 import { getCurrentUser } from "@/server/auth/service";
+import { DEFAULT_PRODUCT_COLOR, PRODUCT_COLOR_VALUES } from "@/lib/product-colors";
 
 const priceSchema = z.string().regex(/^\d{1,14}$/, "Price must be a non-negative whole number in toman.");
 const productSchema = z.object({
@@ -10,6 +11,7 @@ const productSchema = z.object({
   description: z.string().trim().max(5000).nullable().optional(),
   categoryId: z.string().min(1).nullable().optional(),
   price: priceSchema.nullable().optional(),
+  color: z.enum(PRODUCT_COLOR_VALUES).optional(),
   stock: z.number().int().min(0).max(2_000_000_000).optional(),
   status: z.enum(["DRAFT", "ACTIVE", "INACTIVE"]).optional()
 }).strict();
@@ -65,6 +67,7 @@ export async function createProduct(input: unknown) {
   const data = productSchema.parse(input);
   const title = data.title ?? null, description = data.description ?? null;
   const categoryId = data.categoryId ?? null, price = toPrice(data.price) ?? null;
+  const color = data.color ?? DEFAULT_PRODUCT_COLOR;
   const stock = data.stock ?? 0;
   let status: ProductStatus = ProductStatus.DRAFT;
   if (data.status === "ACTIVE") {
@@ -73,7 +76,7 @@ export async function createProduct(input: unknown) {
   } else if (data.status === "INACTIVE") status = ProductStatus.INACTIVE;
   if (categoryId && !await db.category.findUnique({ where: { id: categoryId } })) throw new Error("INVALID_CATEGORY");
   return db.product.create({
-    data: { ownerId: user.id, title, description, categoryId, price, stock, status,
+    data: { ownerId: user.id, title, description, categoryId, price, color, stock, status,
       publishedAt: status === ProductStatus.ACTIVE || status === ProductStatus.OUT_OF_STOCK ? new Date() : null },
     include: { category: true, images: true }
   });
@@ -86,6 +89,7 @@ export async function updateProduct(productId: string, input: unknown) {
   const description = data.description === undefined ? current.description : data.description;
   const categoryId = data.categoryId === undefined ? current.categoryId : data.categoryId;
   const price = data.price === undefined ? current.price : toPrice(data.price) ?? null;
+  const color = data.color ?? current.color ?? DEFAULT_PRODUCT_COLOR;
   const stock = data.stock ?? current.stock;
   let status = current.status;
   if (data.status === "DRAFT") status = ProductStatus.DRAFT;
@@ -100,7 +104,7 @@ export async function updateProduct(productId: string, input: unknown) {
   if (status === ProductStatus.ACTIVE || status === ProductStatus.OUT_OF_STOCK) await validatePublishable({ title, description, categoryId, price, stock });
   return db.product.update({
     where: { id: current.id },
-    data: { title, description, categoryId, price, stock, status,
+    data: { title, description, categoryId, price, color, stock, status,
       ...(!current.publishedAt && (status === ProductStatus.ACTIVE || status === ProductStatus.OUT_OF_STOCK) ? { publishedAt: new Date() } : {}) },
     include: { category: true, images: { orderBy: { position: "asc" } } }
   });

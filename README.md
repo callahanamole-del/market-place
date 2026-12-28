@@ -47,3 +47,10 @@ Registration, email verification/resend, login/logout, database-backed opaque se
 
 ## Production checklist
 Use HTTPS, configure SMTP and trusted proxy IP handling, persist and back up product image storage, run migrations through deployment, add automated integration/security tests, and monitor rate-limit storage. Review CSRF protections if cookie-authenticated mutations are ever enabled cross-origin.
+
+
+## Product card colors
+- Each product stores a curated accent color in `Product.color` (hex string, `VARCHAR(7)`).
+- New and existing products default to `#8B6F47` (bronze) through both the Prisma default and the database migration.
+- Product creation and editing expose only the six predefined palette colors in `src/lib/product-colors.ts`; server-side validation rejects values outside that palette.
+- Apply database changes with `npm run db:deploy` during deployment, then regenerate Prisma Client with `npm run db:generate` as part of the build workflow.

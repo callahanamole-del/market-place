@@ -1,10 +1,11 @@
 "use client";
 import { FormEvent, useState } from "react";
 import { translateCategory } from "@/lib/fa";
+import { DEFAULT_PRODUCT_COLOR, PRODUCT_COLOR_OPTIONS } from "@/lib/product-colors";
 
 type Category = { id: string; name: string };
 type Image = { id: string; position: number };
-type ProductDraft = { id: string; title: string | null; description: string | null; categoryId: string | null; price: string | null; stock: number; status: string; images: Image[] };
+type ProductDraft = { id: string; title: string | null; description: string | null; categoryId: string | null; price: string | null; stock: number; status: string; color?: string; images: Image[] };
 type Props = { categories: Category[]; product?: ProductDraft };
 
 export function ProductForm({ categories, product }: Props) {
@@ -14,6 +15,7 @@ export function ProductForm({ categories, product }: Props) {
   const [price, setPrice] = useState(product?.price ?? "");
   const [stock, setStock] = useState(String(product?.stock ?? 0));
   const [status, setStatus] = useState(product?.status ?? "DRAFT");
+  const [color, setColor] = useState(product?.color ?? DEFAULT_PRODUCT_COLOR);
   const [images, setImages] = useState(product?.images ?? []);
   const [files, setFiles] = useState<FileList | null>(null);
   const [message, setMessage] = useState("");
@@ -30,7 +32,7 @@ export function ProductForm({ categories, product }: Props) {
   async function save(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(""); setMessage("");
     try {
-      const payload = { title, description, categoryId: categoryId || null, price: price || null, stock: Number(stock), status };
+      const payload = { title, description, categoryId: categoryId || null, price: price || null, stock: Number(stock), status, color };
       const saved = product
         ? await api(`/api/products/${product.id}`, "PATCH", JSON.stringify(payload))
         : await api("/api/products", "POST", JSON.stringify(payload));
@@ -69,6 +71,17 @@ export function ProductForm({ categories, product }: Props) {
     {message && <div className="notice" role="status">{message}</div>}
     <label className="field"><span>عنوان محصول</span><input required={status !== "DRAFT"} maxLength={120} value={title} onChange={e => setTitle(e.target.value)} placeholder="چه محصولی برای فروش دارید؟"/></label>
     <label className="field"><span>توضیحات</span><textarea required={status !== "DRAFT"} maxLength={5000} rows={6} value={description} onChange={e => setDescription(e.target.value)} placeholder="محصول، وضعیت و ویژگی‌های مهم آن را توضیح دهید."/></label>
+    <fieldset className="field product-color-field">
+      <legend>رنگ پس‌زمینه کارت محصول</legend>
+      <p className="muted">یکی از رنگ‌های هماهنگ با هویت بصری بازارچه را انتخاب کنید.</p>
+      <div className="product-color-options">
+        {PRODUCT_COLOR_OPTIONS.map(option => <label className="product-color-option" key={option.value} title={option.label}>
+          <input type="radio" name="productColor" value={option.value} checked={color === option.value} onChange={() => setColor(option.value)} />
+          <span className="product-color-swatch" style={{ backgroundColor: option.value }} />
+          <span className="product-color-label">{option.label}</span>
+        </label>)}
+      </div>
+    </fieldset>
     <div className="account-grid">
       <label className="field"><span>دسته‌بندی</span><select required={status !== "DRAFT"} value={categoryId} onChange={e => setCategoryId(e.target.value)}><option value="">انتخاب دسته‌بندی</option>{categories.map(category => <option key={category.id} value={category.id}>{translateCategory(category.name)}</option>)}</select></label>
       <label className="field"><span>قیمت (تومان)</span><input type="number" min="0" step="1" max="99999999999999" value={price} onChange={e => setPrice(e.target.value)} placeholder="مثلاً ۲۵۰۰۰۰" required={status !== "DRAFT"}/></label>

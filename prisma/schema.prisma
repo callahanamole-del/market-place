@@ -89,6 +89,7 @@ model Product {
   title       String?        @db.VarChar(120)
   description String?        @db.VarChar(5000)
   price       Decimal?       @db.Decimal(14, 0)
+  color       String         @default("#8B6F47") @db.VarChar(7)
   stock       Int            @default(0)
   status      ProductStatus  @default(DRAFT)
   publishedAt DateTime?
