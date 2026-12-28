@@ -31,7 +31,7 @@ export function AuthForm({mode,token}:{mode:Mode;token?:string}) {
    if(mode==="login")window.location.assign("/account");
   }catch(err){setError(err instanceof Error?err.message:"مشکلی پیش آمد.");}finally{setBusy(false);}
  }
- return <div className="auth-shell"><aside className="auth-aside"><Link className="brand" href="/">بازارچه</Link><div className="aside-copy"><span className="eyebrow" style={{color:"#65DCD5"}}>بازارچه شما، به سبک شما</span><h2>خرید خوب<br/>با یک ارتباط<br/>آسان شروع می‌شود.</h2><p>آنچه نیاز دارید پیدا کنید و محصولات خود را به دیگران معرفی کنید؛ همه با یک حساب امن.</p></div><small>© {new Date().getFullYear()} بازارچه</small></aside>
+ return <div className="auth-shell"><aside className="auth-aside"><Link className="brand" href="/">بازارچه</Link><div className="aside-copy"><span className="eyebrow">بازارچه شما، به سبک شما</span><h2>انتخاب خوب،<br/>تجربه‌ای بهتر<br/>از همین‌جا آغاز می‌شود.</h2><p>چیزهای ارزشمند را پیدا کنید یا آنچه دیگر نیاز ندارید، به انتخاب بعدی کسی تبدیل کنید.</p></div><small>© {new Date().getFullYear()} بازارچه</small></aside>
  <main className="auth-main"><section className="auth-card"><Link className="brand" href="/">بازارچه</Link><div style={{height:38}}/><h1>{config.title}</h1><p className="subheading">{config.subtitle}</p>
  {error&&<div className="notice error" role="alert">{error}</div>}{message&&<div className="notice" role="status">{message}</div>}
  <form onSubmit={submit}>
