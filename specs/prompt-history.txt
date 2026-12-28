@@ -71,3 +71,14 @@ Make sure you read  the agents .md before you  are starting   and inside   specs
 ==================command2==================
 inside market-place  in git repositories 
 implement secound specs and make sure every one have acess to add their product into the website
+
+
+==================برای فارسی کردن اینو زدم==================
+
+in git from market-place  get new branch.
+Name of the branch is farsi
+Then change site language to persian, farsi
+Use font inside fonts directory
+After that i have simple data market-place\data\products.json but it don't have description add description for them
+
+==================Get new branch and implement spec 3, 4==================
