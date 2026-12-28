@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import bannerOne from "../../data/banners/001.jpg";
 import bannerThree from "../../data/banners/003.jpg";
 import bannerFour from "../../data/banners/004.jpg";
@@ -77,9 +78,23 @@ export default async function HomePage() {
     </section>
     {products.length > 0 && <section className="home-featured">
       <div className="section-heading-editorial"><div><span className="eyebrow">تازه واردها</span><h2>چیزهای تازه،<br/>برای نگاه دوباره.</h2></div><Link className="text-link" href="/products">مشاهده همه محصولات <span aria-hidden="true">←</span></Link></div>
-      <div className="public-product-grid home-product-grid">{products.slice(0,3).map((product,index)=><Link className={`public-product-card home-product-card home-product-${index+1}`} href={`/products/${product.id}`} key={product.id}>
-        <div className="product-image-wrap">{product.images[0]?<img src={`/api/product-images/${product.images[0].id}`} alt={product.title||"محصول"}/>:<div className="product-placeholder">بدون تصویر</div>}<span className="product-index">{String(index+1).padStart(2,"0")}</span></div>
-        <div className="public-product-copy"><div className="product-card-meta"><span>انتخاب بازارچه</span><span>↗</span></div><h3>{product.title}</h3><p className="muted">{product.owner.name}</p><strong>{toman(Number(product.price))} تومان</strong></div>
+      <div className="public-product-grid home-product-grid">{products.slice(0,3).map((product,index)=><Link
+        className={`public-product-card catalog-product-card catalog-product-${index+1} home-product-card home-product-${index+1}`}
+        href={`/products/${product.id}`}
+        key={product.id}
+        style={{ "--product-accent": product.color || "#8B6F47" } as CSSProperties}
+      >
+        <div className="catalog-product-image">
+          <div className="catalog-product-image-art" aria-hidden="true" />
+          {product.images[0] ? <img src={`/api/product-images/${product.images[0].id}`} alt={product.title || "محصول"}/> : <div className="product-placeholder">بدون تصویر</div>}
+          <span className="product-index">{String(index+1).padStart(2,"0")}</span>
+        </div>
+        <div className="public-product-copy catalog-product-copy home-product-copy">
+          <div className="product-card-meta"><span>انتخاب بازارچه</span><span>↗</span></div>
+          <h2>{product.title}</h2>
+          <p className="muted">{product.owner.name}</p>
+          <strong className="catalog-product-price">{product.price === null ? "قیمت اعلام نشده" : `${toman(Number(product.price))} تومان`}</strong>
+        </div>
       </Link>)}</div>
     </section>}
     <section className="seller-invite"><div><span className="eyebrow">فروش، به سادگی یک انتخاب</span><h2>چیزی برای عرضه دارید؟</h2><p>با همان حساب کاربری خود محصولتان را معرفی کنید و آن را به دست صاحب بعدی‌اش برسانید.</p></div><Link className="button button-light" href={user ? "/account/products/new" : "/register"}>{user ? "ثبت محصول جدید" : "ساخت حساب کاربری"} <span aria-hidden="true">←</span></Link></section>
