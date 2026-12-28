@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 type CartLine = {
-  id: string; productId: string; quantity: number; available: boolean; availabilityMessage: string | null;
+  id: string; productId: string; quantity: number; lineTotal: string | null; available: boolean; availabilityMessage: string | null;
   product: null | { id: string; title: string; price: string | null; stock: number; status: string; categoryName: string | null; ownerName: string; imageId: string | null };
 };
 type CartData = { items: CartLine[]; subtotal: string | null; total: string | null; currency: string; isEstimate: boolean; canCheckout: boolean };
@@ -51,10 +51,10 @@ export function CartView() {
         {line.product?.imageId ? <img src={`/api/product-images/${line.product.imageId}`} alt={line.product.title}/> : <div className="product-placeholder cart-line-image">بدون تصویر</div>}
         <div className="cart-line-info">
           <h2>{line.product?.title || "محصول در دسترس نیست"}</h2>
-          {line.product && <><p className="muted">{line.product.categoryName || "سایر"} · فروشنده: {line.product.ownerName}</p><p>قیمت واحد: {line.product.price===null?"نامشخص":`${money(line.product.price)} تومان`}</p><strong>جمع ردیف: {line.product.price===null?"نامشخص":`${money(Number(line.product.price)*line.quantity)} تومان`}</strong></>}
+          {line.product && <><p className="muted">{line.product.categoryName || "سایر"} · فروشنده: {line.product.ownerName}</p><p>قیمت واحد: {line.product.price===null?"نامشخص":`${money(line.product.price)} تومان`}</p><strong>جمع ردیف: {line.product.price===null?"نامشخص":`${line.lineTotal===null?"نامشخص":money(line.lineTotal)} تومان`}</strong></>}
           {!line.available && <p className="notice">{line.availabilityMessage || "این محصول قابل خرید نیست."}</p>}
           <div className="cart-line-actions">
-            <label>تعداد <input aria-label="تعداد محصول" type="number" min="1" max={line.product?.stock || 1} value={line.quantity} disabled={!line.available || busy===line.productId} onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>0&&n<=(line.product?.stock||0))void mutate(line.productId,"PATCH",{productId:line.productId,quantity:n});}}/></label>
+            <div className="quantity-control"><span>تعداد: {money(line.quantity)}</span><button type="button" aria-label="افزایش تعداد" disabled={!line.available || busy===line.productId || line.quantity >= (line.product?.stock || 0)} onClick={()=>mutate(line.productId,"PATCH",{productId:line.productId,quantity:line.quantity+1})}>+</button><button type="button" aria-label="کاهش تعداد" disabled={!line.available || busy===line.productId || line.quantity<=1} onClick={()=>mutate(line.productId,"PATCH",{productId:line.productId,quantity:line.quantity-1})}>−</button></div>
             <button className="text-button danger" disabled={busy===line.productId} onClick={()=>mutate(line.productId,"DELETE",{productId:line.productId})}>{busy===line.productId?"در حال انجام…":"حذف از سبد"}</button>
           </div>
         </div>
