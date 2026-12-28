@@ -171,3 +171,41 @@ export async function reorderProductImages(productId: string, imageIds: string[]
   await db.$transaction(imageIds.map((id, position) => db.productImage.update({ where: { id }, data: { position } })));
   return { success: true };
 }
+
+export type CatalogSort = "newest" | "price_asc" | "price_desc";
+export async function getProductCatalog(input: {
+  q?: string; category?: string; minPrice?: string; maxPrice?: string; sort?: string; page?: string;
+}) {
+  const keyword = (input.q ?? "").trim();
+  if (keyword.length > 100) throw new Error("SEARCH_TOO_LONG");
+  const categoryId = (input.category ?? "").trim();
+  const minRaw = (input.minPrice ?? "").trim(), maxRaw = (input.maxPrice ?? "").trim();
+  const validPrice = (v: string) => /^\\d{1,14}$/.test(v);
+  if (minRaw && !validPrice(minRaw)) throw new Error("INVALID_MIN_PRICE");
+  if (maxRaw && !validPrice(maxRaw)) throw new Error("INVALID_MAX_PRICE");
+  if (minRaw && maxRaw && BigInt(minRaw) > BigInt(maxRaw)) throw new Error("MIN_PRICE_EXCEEDS_MAX");
+  const sort = (input.sort || "newest") as CatalogSort;
+  if (!["newest", "price_asc", "price_desc"].includes(sort)) throw new Error("INVALID_SORT");
+  const pageRaw = input.page ?? "1";
+  if (!/^\\d+$/.test(pageRaw) || Number(pageRaw) < 1 || Number(pageRaw) > 1_000_000) throw new Error("INVALID_PAGE");
+  const page = Number(pageRaw), pageSize = 12;
+  if (categoryId && !await db.category.findUnique({ where: { id: categoryId }, select: { id: true } })) throw new Error("INVALID_CATEGORY");
+  const where: Prisma.ProductWhereInput = {
+    ...publicProductWhere(),
+    ...(keyword ? { title: { contains: keyword, mode: "insensitive" } } : {}),
+    ...(categoryId ? { categoryId } : {}),
+    ...(minRaw || maxRaw ? { price: { ...(minRaw ? { gte: new Prisma.Decimal(minRaw) } : {}), ...(maxRaw ? { lte: new Prisma.Decimal(maxRaw) } : {}) } } : {})
+  };
+  const orderBy: Prisma.ProductOrderByWithRelationInput[] = sort === "price_asc"
+    ? [{ price: "asc" }, { id: "asc" }]
+    : sort === "price_desc" ? [{ price: "desc" }, { id: "asc" }]
+    : [{ publishedAt: "desc" }, { id: "asc" }];
+  const [total, products] = await db.$transaction([
+    db.product.count({ where }),
+    db.product.findMany({
+      where, orderBy, skip: (page - 1) * pageSize, take: pageSize,
+      include: { category: true, owner: { select: { id: true, name: true } }, images: { orderBy: { position: "asc" }, take: 1 } }
+    })
+  ]);
+  return { products, total, page, pageSize, totalPages: Math.ceil(total / pageSize), sort };
+}
