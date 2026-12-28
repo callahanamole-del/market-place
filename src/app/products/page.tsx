@@ -4,6 +4,8 @@ import { listCategories, getProductCatalog } from "@/server/products/service";
 import { translateCategory } from "@/lib/fa";
 
 type Search = { q?: string; category?: string; minPrice?: string; maxPrice?: string; sort?: string; page?: string };
+type RawSearch = Record<string, string | string[] | undefined>;
+const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
 const toman = (value: string | number) => new Intl.NumberFormat("fa-IR").format(Number(value));
 function hrefFor(search: Search, page: number) {
   const params = new URLSearchParams();
@@ -16,8 +18,9 @@ function hrefFor(search: Search, page: number) {
   const query = params.toString();
   return query ? `/products?${query}` : "/products";
 }
-export default async function ProductsPage({ searchParams }: { searchParams: Promise<Search> }) {
-  const search = await searchParams;
+export default async function ProductsPage({ searchParams }: { searchParams?: Promise<RawSearch> }) {
+  const raw = await searchParams ?? {};
+  const search: Search = { q:first(raw.q), category:first(raw.category), minPrice:first(raw.minPrice), maxPrice:first(raw.maxPrice), sort:first(raw.sort), page:first(raw.page) };
   const [user, categories] = await Promise.all([getCurrentUser(), listCategories()]);
   let result;
   let error = "";
@@ -36,13 +39,13 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     </form>
     {error ? <section className="empty-panel"><h2>فیلترهای واردشده معتبر نیستند</h2><p className="notice">{error}</p><p className="muted">قیمت‌ها باید عدد صحیح و نامنفی باشند و حداقل قیمت از حداکثر بیشتر نباشد.</p><Link className="button" href="/products">بازگشت به فهرست محصولات</Link></section> :
       result && <><div className="catalog-result-heading"><strong>{toman(result.total)} محصول</strong><span className="muted">صفحه {toman(result.page)} از {toman(Math.max(result.totalPages,1))}</span></div>
-      {result.products.length === 0 ? <section className="empty-panel"><h2>محصولی پیدا نشد</h2><p className="muted">عبارت جست‌وجو یا فیلترها را تغییر دهید.</p><Link className="button" href="/products">نمایش همه محصولات</Link></section> :
+      {result.total === 0 ? <section className="empty-panel"><h2>محصولی پیدا نشد</h2><p className="muted">عبارت جست‌وجو یا فیلترها را تغییر دهید.</p><Link className="button" href="/products">نمایش همه محصولات</Link></section> : result.page > result.totalPages ? <section className="empty-panel"><h2>این صفحه در دسترس نیست</h2><p className="muted">شماره صفحه از تعداد صفحات نتایج بیشتر است.</p><Link className="button" href={hrefFor(search,1)}>رفتن به صفحه اول</Link></section> :
       <div className="public-product-grid">{result.products.map(product=><Link className="public-product-card" href={`/products/${product.id}`} key={product.id}>
         {product.images[0] ? <img src={`/api/product-images/${product.images[0].id}`} alt={product.title || "محصول"}/> : <div className="product-placeholder">بدون تصویر</div>}
         <div className="public-product-copy"><span className={`status status-${product.status.toLowerCase()}`}>{product.status === "OUT_OF_STOCK" ? "ناموجود" : "موجود"}</span><h2>{product.title}</h2><p className="muted">{translateCategory(product.category?.name)} · فروشنده: {product.owner.name}</p><strong>{product.price === null ? "قیمت اعلام نشده" : `${toman(product.price.toString())} تومان`}</strong></div>
       </Link>)}</div>}
       {result.totalPages > 1 && <nav className="catalog-pagination" aria-label="صفحه‌بندی">{result.page > 1 && <Link href={hrefFor(search,result.page-1)}>صفحه قبل</Link>}<span>صفحه {toman(result.page)} از {toman(result.totalPages)}</span>{result.page < result.totalPages && <Link href={hrefFor(search,result.page+1)}>صفحه بعد</Link>}</nav>}
-      {result.page > result.totalPages && <section className="empty-panel"><p>این صفحه دیگر محصولی ندارد.</p><Link className="button" href={hrefFor(search,1)}>رفتن به صفحه اول</Link></section>}
+
       </>}
   </main>;
 }
