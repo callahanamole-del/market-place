@@ -24,8 +24,12 @@ export default async function ProductsPage({ searchParams }: { searchParams?: Pr
   const [user, categories] = await Promise.all([getCurrentUser(), listCategories()]);
   let result;
   let error = "";
+  let requestFailed = false;
   try { result = await getProductCatalog(search); }
-  catch (e) { error = e instanceof Error ? e.message : "خطایی رخ داد."; }
+  catch (e) {
+    error = e instanceof Error ? e.message : "خطایی رخ داد.";
+    requestFailed = !["SEARCH_TOO_LONG","INVALID_MIN_PRICE","INVALID_MAX_PRICE","MIN_PRICE_EXCEEDS_MAX","INVALID_SORT","INVALID_PAGE","INVALID_CATEGORY"].includes(error);
+  }
   return <main className="account-wrap">
     <nav className="nav"><Link className="brand" href="/">بازارچه</Link><div className="nav-links"><Link href="/cart">سبد خرید</Link>{user ? <><Link href="/account/products">محصولات من</Link><Link href="/account">حساب کاربری</Link></> : <><Link href="/login">ورود</Link><Link href="/register">ثبت‌نام</Link></>}</div></nav>
     <div className="page-heading"><div><h1>جست‌وجوی محصولات</h1><p className="muted">محصولات منتشرشده در بازارچه را جست‌وجو و مقایسه کنید.</p></div>{user && <Link className="button" href="/account/products/new">ثبت محصول</Link>}</div>
@@ -37,7 +41,7 @@ export default async function ProductsPage({ searchParams }: { searchParams?: Pr
       <label>مرتب‌سازی<select name="sort" defaultValue={search.sort || "newest"}><option value="newest">جدیدترین</option><option value="price_asc">ارزان‌ترین</option><option value="price_desc">گران‌ترین</option></select></label>
       <div className="catalog-filter-actions"><button className="button" type="submit">اعمال فیلترها</button><Link className="text-link" href="/products">پاک کردن فیلترها</Link></div>
     </form>
-    {error ? <section className="empty-panel"><h2>فیلترهای واردشده معتبر نیستند</h2><p className="notice">{error}</p><p className="muted">قیمت‌ها باید عدد صحیح و نامنفی باشند و حداقل قیمت از حداکثر بیشتر نباشد.</p><Link className="button" href="/products">بازگشت به فهرست محصولات</Link></section> :
+    {error ? <section className="empty-panel"><h2>{requestFailed ? "دریافت محصولات با خطا روبه‌رو شد" : "فیلترهای واردشده معتبر نیستند"}</h2><p className="notice">{requestFailed ? "لطفاً دوباره تلاش کنید." : error}</p><p className="muted">{requestFailed ? "فیلترهای فعلی حفظ شده‌اند." : "قیمت‌ها باید عدد صحیح و نامنفی باشند و حداقل قیمت از حداکثر بیشتر نباشد."}</p>{requestFailed ? <Link className="button" href={hrefFor(search, Number(search.page || 1))}>تلاش دوباره</Link> : <Link className="button" href="/products">بازگشت به فهرست محصولات</Link>}</section> :
       result && <><div className="catalog-result-heading"><strong>{toman(result.total)} محصول</strong><span className="muted">صفحه {toman(result.page)} از {toman(Math.max(result.totalPages,1))}</span></div>
       {result.total === 0 ? <section className="empty-panel"><h2>محصولی پیدا نشد</h2><p className="muted">عبارت جست‌وجو یا فیلترها را تغییر دهید.</p><Link className="button" href="/products">نمایش همه محصولات</Link></section> : result.page > result.totalPages ? <section className="empty-panel"><h2>این صفحه در دسترس نیست</h2><p className="muted">شماره صفحه از تعداد صفحات نتایج بیشتر است.</p><Link className="button" href={hrefFor(search,1)}>رفتن به صفحه اول</Link></section> :
       <div className="public-product-grid">{result.products.map(product=><Link className="public-product-card" href={`/products/${product.id}`} key={product.id}>
