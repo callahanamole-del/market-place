@@ -62,5 +62,5 @@ Users can collect products before purchasing, review their selections, and adjus
 ## Notes
 
 - Cart implementation is in place; automated verification remains pending.
-- Decisions: carts are persisted per authenticated user in PostgreSQL and are available across sessions/devices. Guest carts and guest-to-user merging are not supported in this iteration.
+- Decisions: carts are persisted per authenticated user in PostgreSQL and are available across sessions/devices. Guest carts and guest-to-user merging are not supported in this iteration. Cart lines retain a last-seen unit-price snapshot so price changes can be shown once and totals use the latest authoritative price.
 - Currency is whole-number toman (no fractional precision). Exact Prisma Decimal arithmetic is used. No discounts, tax, shipping, or fees are applied because marketplace rules are not defined; totals remain estimates. Payment processing and order creation remain outside this spec.
