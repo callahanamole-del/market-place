@@ -6,15 +6,41 @@ const toman = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 
 export default async function HomePage() {
   const [user, products] = await Promise.all([getCurrentUser(), getPublicProducts()]);
+  const lead = products[0];
   return <main className="home">
-    <nav className="nav"><Link className="brand" href="/">بازارچه</Link><div className="nav-links">
-      <Link href="/products">مشاهده محصولات</Link><Link href="/cart">سبد خرید</Link>
-      {user ? <><Link href="/account/products">محصولات من</Link><Link href="/account">حساب کاربری</Link><form action="/api/auth/logout" method="post"><button className="link-button">خروج</button></form></> : <><Link href="/login">ورود</Link><Link className="button small" href="/register">ثبت‌نام</Link></>}
-    </div></nav>
-    <section className="hero"><span className="eyebrow">بازارچه‌ای برای همه</span><h1>چیزی که دنبالش هستی را<br/><em>اینجا پیدا کن.</em></h1><p>با یک حساب کاربری خرید کن یا محصولاتت را برای فروش ثبت کن. برای فروش نیازی به ثبت‌نام جداگانه نیست.</p>
-      <div className="hero-actions"><Link className="button" href={user ? "/account/products/new" : "/register"}>{user ? "ثبت محصول جدید" : "شروع کنید"}</Link><Link className="text-link" href="/products">دیدن محصولات ←</Link></div>
+    <div className="announcement"><span>بازارچه‌ای برای انتخاب‌های بهتر</span><span>خرید و فروش با یک حساب کاربری</span></div>
+    <nav className="nav" aria-label="ناوبری اصلی">
+      <Link className="brand" href="/">بازارچه<span className="brand-mark">.</span></Link>
+      <div className="nav-links">
+        <Link href="/products">کشف محصولات</Link><Link href="/cart">سبد خرید</Link>
+        {user ? <><Link href="/account/products">محصولات من</Link><Link href="/account">حساب کاربری</Link><form action="/api/auth/logout" method="post"><button className="link-button">خروج</button></form></> : <><Link href="/login">ورود</Link><Link className="button small" href="/register">عضویت در بازارچه</Link></>}
+      </div>
+    </nav>
+    <section className="hero hero-editorial">
+      <div className="hero-copy">
+        <span className="eyebrow"><span className="eyebrow-line"/>بازارچه‌ای برای زندگی امروز</span>
+        <h1>انتخاب‌های خوب،<br/><em>از همین‌جا</em> آغاز می‌شوند.</h1>
+        <p>چیزهایی را پیدا کنید که ارزش ماندن دارند؛ یا آنچه دیگر به کارتان نمی‌آید، به انتخاب بعدی کسی تبدیل کنید.</p>
+        <div className="hero-actions"><Link className="button" href="/products">کشف محصولات <span aria-hidden="true">←</span></Link><Link className="text-link" href={user ? "/account/products/new" : "/register"}>{user ? "محصولی برای فروش دارید؟" : "به جمع فروشندگان بپیوندید"}</Link></div>
+        <div className="hero-footnote"><span>01 / انتخاب آگاهانه</span><span>خرید و فروش، ساده‌تر از همیشه</span></div>
+      </div>
+      <div className="hero-art" aria-label="نگاهی به محصولات بازارچه">
+        <div className="hero-art-index">MARKETPLACE / 2026</div>
+        {lead?.images[0] ? <img className="hero-art-image" src={`/api/product-images/${lead.images[0].id}`} alt={lead.title || "محصول منتخب بازارچه"}/> : <div className="hero-art-placeholder"><span>بازارچه</span><i>انتخابی برای هر روز</i></div>}
+        <div className="hero-art-caption"><span>منتخب بازارچه</span><span>{lead?.title || "هر روز، انتخابی تازه"}</span></div>
+        <span className="hero-art-seal">B<br/>M</span>
+      </div>
+      <div className="hero-side-note">A PLACE FOR GOOD FINDS — EST. 2026</div>
     </section>
-    {products.length > 0 && <section className="home-featured"><div className="page-heading"><h2>تازه‌ترین محصولات</h2><Link className="text-link" href="/products">مشاهده همه ←</Link></div><div className="public-product-grid">{products.slice(0,3).map(product=><Link className="public-product-card" href={`/products/${product.id}`} key={product.id}>{product.images[0]?<img src={`/api/product-images/${product.images[0].id}`} alt={product.title||"محصول"}/>:<div className="product-placeholder">بدون تصویر</div>}<div className="public-product-copy"><h3>{product.title}</h3><p className="muted">{product.owner.name}</p><strong>{toman(Number(product.price))} تومان</strong></div></Link>)}</div></section>}
-    <footer>خرید و فروش آسان، امن و مطمئن.</footer>
+    <section className="editorial-intro"><span className="eyebrow">فلسفه بازارچه</span><p>هر کالا داستانی دارد؛ <strong>مهم این است که داستان بعدی‌اش کجا نوشته شود.</strong></p><Link className="text-link" href="/products">از میان انتخاب‌ها ببینید ←</Link></section>
+    {products.length > 0 && <section className="home-featured">
+      <div className="section-heading-editorial"><div><span className="eyebrow">تازه واردها</span><h2>چیزهای تازه،<br/>برای نگاه دوباره.</h2></div><Link className="text-link" href="/products">مشاهده همه محصولات <span aria-hidden="true">←</span></Link></div>
+      <div className="public-product-grid home-product-grid">{products.slice(0,4).map((product,index)=><Link className={`public-product-card home-product-card home-product-${index+1}`} href={`/products/${product.id}`} key={product.id}>
+        <div className="product-image-wrap">{product.images[0]?<img src={`/api/product-images/${product.images[0].id}`} alt={product.title||"محصول"}/>:<div className="product-placeholder">بدون تصویر</div>}<span className="product-index">{String(index+1).padStart(2,"0")}</span></div>
+        <div className="public-product-copy"><div className="product-card-meta"><span>انتخاب بازارچه</span><span>↗</span></div><h3>{product.title}</h3><p className="muted">{product.owner.name}</p><strong>{toman(Number(product.price))} تومان</strong></div>
+      </Link>)}</div>
+    </section>}
+    <section className="seller-invite"><div><span className="eyebrow">فروش، به سادگی یک انتخاب</span><h2>چیزی برای عرضه دارید؟</h2><p>با همان حساب کاربری خود محصولتان را معرفی کنید و آن را به دست صاحب بعدی‌اش برسانید.</p></div><Link className="button button-light" href={user ? "/account/products/new" : "/register"}>{user ? "ثبت محصول جدید" : "ساخت حساب کاربری"} <span aria-hidden="true">←</span></Link></section>
+    <footer className="site-footer"><Link className="brand" href="/">بازارچه<span className="brand-mark">.</span></Link><span>خرید و فروش آسان، امن و آگاهانه.</span><span>© {new Date().getFullYear()} بازارچه</span></footer>
   </main>;
 }
